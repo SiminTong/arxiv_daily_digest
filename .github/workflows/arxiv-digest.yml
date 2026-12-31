@@ -2,9 +2,10 @@ name: arXiv digest
 
 on:
   schedule:
-    # arXiv announces new papers Sunday-Thursday at 20:00 US Eastern time.
-    # This runs about 4.5 hours later, i.e. Monday-Friday at 00:37 Eastern.
-    - cron: "37 0 * * 1-5"
+    # Aims for an email at about 10:00 New York time, Monday-Friday. It starts at
+    # 09:47 because building the digest takes a few minutes. GitHub can start late.
+    # arXiv announces new papers Sunday-Thursday at 20:00 New York time.
+    - cron: "47 9 * * 1-5"
       timezone: "America/New_York"
   workflow_dispatch: # adds a "Run workflow" button
 
