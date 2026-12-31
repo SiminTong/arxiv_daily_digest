@@ -953,6 +953,10 @@ def main():
 
     print(f"Reading arXiv list page: {LIST_URL}")
 
+    # On GitHub the email is the only output, so stop before marking papers as seen.
+    if os.getenv("GITHUB_ACTIONS") and not email_is_configured():
+        raise SystemExit("Add the EMAIL_TO, SMTP_USER and SMTP_PASSWORD secrets first (see README).")
+
     visited_urls = prune_visited_urls(load_visited_urls())
     all_papers = []
 
