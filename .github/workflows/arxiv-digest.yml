@@ -1,0 +1,60 @@
+name: arXiv digest
+
+on:
+  schedule:
+    # arXiv announces new papers Sunday-Thursday at 20:00 US Eastern time.
+    # This runs about 4.5 hours later, i.e. Monday-Friday at 00:37 Eastern.
+    - cron: "37 0 * * 1-5"
+      timezone: "America/New_York"
+  workflow_dispatch: # adds a "Run workflow" button
+
+permissions:
+  contents: write # to save visited_urls.json back to the repo
+
+concurrency:
+  group: arxiv-digest
+
+jobs:
+  digest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q pandoc fonts-lmodern fonts-dejavu
+          pip install -q -r requirements.txt
+
+      - name: Install Claude Code (only if a Claude plan is set up)
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then npm install -g @anthropic-ai/claude-code; fi
+
+      - name: Search arXiv, build the PDF, send the email
+        run: python arxiv_search.py
+        env:
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          CONTACT_EMAIL: ${{ secrets.SMTP_USER }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+      # Skipped if the step above failed, so unsent papers are tried again next run.
+      - name: Remember which papers were seen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add arxiv_astro_ph_results/visited_urls.json
+          git diff --cached --quiet || git commit -m "Update visited papers"
+          git pull --rebase --autostash
+          git push
