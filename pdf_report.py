@@ -8,8 +8,6 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from zotero_data import page_url
-
 NO_CONCLUSION = "No clear summary/conclusion section was automatically extracted."
 
 # Shorthands that journal classes define and pandoc does not know.
@@ -49,8 +47,6 @@ h3 { font-size: 10pt; margin: 5mm 0 1.5mm; break-after: avoid; }
 p { margin: 0 0 2.5mm; }
 a { color: #27408b; text-decoration: none; }
 .back { margin-top: 5mm; font: 9pt "DejaVu Sans", "Liberation Sans", Arial, sans-serif; }
-.zotero { display: inline-block; font: 8.5pt "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
-          border: 0.8pt solid #27408b; border-radius: 9pt; padding: 0.8mm 3mm; margin-bottom: 1mm; }
 a.url { text-decoration: underline; }
 .sub { color: #555; font-size: 9.5pt; margin-bottom: 6mm; }
 .toc li { margin-bottom: 2.5mm; break-inside: avoid; }
@@ -191,11 +187,6 @@ def inline(fragment: str) -> str:
     return re.sub(r"</?p>", "", fragment).strip()
 
 
-def zotero_button(arxiv_id: str) -> str:
-    url = page_url(arxiv_id)
-    return f'<a class="zotero" href="{html.escape(url)}">Add to Zotero</a>' if url else ""
-
-
 def paper_html(entry: dict, title: str, anchor: str) -> str:
     paper = entry["paper"]
     esc = html.escape
@@ -208,7 +199,6 @@ def paper_html(entry: dict, title: str, anchor: str) -> str:
         # Full addresses, so they can be copied if a PDF viewer ignores links.
         f'<b>arXiv:</b> <a class="url" href="{esc(paper.abstract_url)}">{esc(paper.abstract_url)}</a><br>'
         f'<b>PDF:</b> <a class="url" href="{esc(paper.pdf_url)}">{esc(paper.pdf_url)}</a></div>',
-        zotero_button(paper.arxiv_id),
     ]
     if entry.get("llm"):
         fragment, _ = run_pandoc(modernise_tex(entry["llm"]), "markdown-raw_html-raw_tex")
@@ -256,9 +246,6 @@ def build_pdf(entries: list, failed: list, pdf_path: Path, checked: int) -> None
         toc.append(f'<li><a href="#{anchor}">{title}</a><br><small>{html.escape(first_author)}{et_al}'
                    f' · <a class="url" href="{html.escape(paper.abstract_url)}">arXiv:{html.escape(paper.arxiv_id)}</a>'
                    f' · <a class="url" href="{html.escape(paper.pdf_url)}">PDF</a></small></li>')
-        zotero = page_url(paper.arxiv_id)
-        if zotero:
-            toc[-1] = toc[-1].replace("</small></li>", f' · <a class="url" href="{html.escape(zotero)}">Add to Zotero</a></small></li>')
         sections.append(paper_html(entry, title, anchor))
 
     failed_html = ""

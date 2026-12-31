@@ -33,7 +33,6 @@ import xml.etree.ElementTree as ET
 
 from pdf_report import build_pdf
 from send_email import email_is_configured, send_report
-from zotero_data import save_papers
 
 # =========================
 
@@ -112,7 +111,6 @@ class ArxivPaper:
     abstract_url: str
     pdf_url: str
     source_url: str
-    published: str = ""
 
 # =========================
 
@@ -283,7 +281,6 @@ def enrich_from_api(papers: List[ArxivPaper]) -> set:
             names = [a.findtext(f"{atom}name") or "" for a in entry.findall(f"{atom}author")]
             paper.authors = ", ".join(names) or paper.authors
             paper.comments = normalise_text(entry.findtext(f"{arxiv}comment") or paper.comments)
-            paper.published = (entry.findtext(f"{atom}published") or "")[:10]
             done.add(paper.arxiv_id)
 
     return done
@@ -1136,7 +1133,6 @@ def main():
         raise RuntimeError("Every new paper failed; see the messages above.")
 
     if report_entries:
-        save_papers(report_entries)  # for the "Add to Zotero" buttons
         build_pdf(report_entries, failed_papers, PDF_FILE, len(new_papers))
         print(f"PDF written to: {PDF_FILE}")
         if email_is_configured():
