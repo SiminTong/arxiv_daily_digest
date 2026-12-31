@@ -41,6 +41,18 @@ There is no API bill, but each summary counts towards your plan's usage limits.
 The token lasts one year. Treat it like a password: never put it in a file here.
 If a summary fails, the digest is still sent without it.
 
+## Add to Zotero
+
+Each paper in the PDF has an **Add to Zotero** link. It opens a small page with a
+switch: on adds the paper to your library, off moves it to your Zotero trash.
+
+1. In this repository, open *Settings > Pages*. Under *Branch*, choose `main` and
+   `/docs`, then *Save*.
+2. Open an **Add to Zotero** link and follow the page to create and paste a Zotero
+   key. This is needed once per browser. The key stays in that browser.
+
+The title, authors and abstract of each matched paper are saved in `docs/papers`.
+
 ## Change things
 
 - Keywords and categories: `KEYWORDS` and `LIST_URL` at the top of `arxiv_search.py`.

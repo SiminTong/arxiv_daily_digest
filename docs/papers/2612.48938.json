@@ -1,0 +1,83 @@
+{
+ "id": "2612.48938",
+ "title": "Water in Protoplanetary Disks with JWST-MIRI: Supersonic Velocities at $< 1$ au, Consistent with High Turbulence",
+ "creators": [
+  {
+   "creatorType": "author",
+   "firstName": "John",
+   "lastName": "McCaskill"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Andrea",
+   "lastName": "Banzatti"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Sebastiaan",
+   "lastName": "Krijt"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Giovanni",
+   "lastName": "Rosotti"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Colette",
+   "lastName": "Salyk"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Benoît",
+   "lastName": "Tabone"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Ke",
+   "lastName": "Zhang"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Klaus M.",
+   "lastName": "Pontoppidan"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Till",
+   "lastName": "Kaeufer"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Paola",
+   "lastName": "Pinilla"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Jenny K.",
+   "lastName": "Calahan"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Edwin A.",
+   "lastName": "Bergin"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "María José",
+   "lastName": "Colmenares"
+  },
+  {
+   "creatorType": "author",
+   "firstName": "Geoffrey A.",
+   "lastName": "Blake"
+  },
+  {
+   "creatorType": "author",
+   "name": "the JDISCS Collaboration"
+  }
+ ],
+ "abstract": "Gas dynamics play a fundamental role in disk evolution and planet formation, and obtaining measurements in inner disks is today a priority. In this work, we show that water spectra observed with JWST-MIRI now provide the opportunity to measure line broadening from the local velocity dispersion, down to 1-$10\\%$ of MIRI's resolving power, from the mutual saturation of partly overlapping transitions. We use a water spectrum from the JDISC Survey observed from the disk of CI Tau and perform a multicomponent slab retrieval that simultaneously fits for: 1) the decoupled excitation of multiple water bands, 2) the disk-rotation Keplerian broadening, and 3) the local-motion line broadening. A significant supra-thermal velocity is clearly favored in the hotter inner disk reservoir (1000-1400 K), indicating a velocity dispersion with $σ\\sim 4$-5 km/s. This is up to a factor of 7 larger than thermal broadening ($\\sim 0.75$ km/s), demonstrating that the disk surface is highly dynamic. We introduce an empirical diagnostic for local line broadening and find that CI Tau is consistent with several T Tauri disks, suggesting that Mach velocities of $\\sim 2$-2.5 are common at $< 1$ au. If attributed to turbulence, this implies $α\\gtrsim 1$ in the disk surface at $< 0.5$ au, consistent with an MRI-active region. Measuring the local velocity dispersion from MIRI spectra has far-reaching implications for our understanding of disk dynamics, chemistry, and planet formation, including the processes that govern accretion, dust and pebbles, and water abundance in the terrestrial-planet region.",
+ "date": "2026-12-30",
+ "category": "astro-ph.EP"
+}
