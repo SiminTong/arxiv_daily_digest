@@ -7,8 +7,8 @@ open each internal arXiv abstract page only if not visited before,
 read the PDF from the web into memory only if not visited before,
 read the TeX source, and summarise the results.
 
-Outputs: a Markdown summary, a PDF of the same summary, and the visited URL
-cache. If EMAIL_TO is set, the PDF is also emailed (see send_email.py).
+Outputs: a Markdown summary, a PDF and an EPUB of the same summary, and the visited URL
+cache. If EMAIL_TO is set, the PDF and EPUB are also emailed (see send_email.py).
 
 """
 
@@ -31,6 +31,7 @@ import tarfile
 import gzip
 import xml.etree.ElementTree as ET
 
+from epub_report import build_epub
 from pdf_report import build_pdf
 from send_email import email_is_configured, send_report
 
@@ -74,6 +75,7 @@ USE_VISITED_CACHE = True
 VISITED_FILE = OUTDIR / "visited_urls.json"
 VISITED_KEEP_DAYS = 90  # older entries are dropped so the cache stays small
 PDF_FILE = OUTDIR / f"arxiv_digest_{datetime.now():%d%b_%Y}.pdf"  # e.g. arxiv_digest_30Dec_2026.pdf
+EPUB_FILE = PDF_FILE.with_suffix(".epub")  # the same digest for Apple Books and Kindle
 
 REQUEST_DELAY = 3.0  # arXiv asks automated tools to wait 3 s between requests
 
@@ -542,7 +544,8 @@ def clean_latex_text(tex_text: str, markdown_lists: bool = True) -> str:
     #text = re.sub(r"\\[a-zA-Z]+\*?", " ", text)
 
     # Clean common leftovers outside math.
-    text = text.replace(r"\,", " ")
+    if markdown_lists:  # elsewhere "\\," is needed: cm\\,s would become "cms"
+        text = text.replace(r"\,", " ")
     # Keep \" because it is an accent (M\"uller), not a quotation mark.
     if markdown_lists:
         text = text.replace("``", "").replace("''", "")
@@ -1133,10 +1136,18 @@ def main():
         raise RuntimeError("Every new paper failed; see the messages above.")
 
     if report_entries:
-        build_pdf(report_entries, failed_papers, PDF_FILE, len(new_papers))
+        content = build_pdf(report_entries, failed_papers, PDF_FILE, len(new_papers))
         print(f"PDF written to: {PDF_FILE}")
+        files = [PDF_FILE]
+        try:
+            build_epub(content, EPUB_FILE)
+            files.append(EPUB_FILE)
+            print(f"EPUB written to: {EPUB_FILE}")
+        except Exception as error:
+            # The PDF is the main output, so still send it.
+            print(f"The EPUB could not be made: {error!r}")
         if email_is_configured():
-            send_report(PDF_FILE, report_entries, len(new_papers))
+            send_report(files, report_entries, len(new_papers))
         else:
             print("EMAIL_TO is not set, so no email was sent.")
 

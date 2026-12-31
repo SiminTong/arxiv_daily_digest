@@ -38,10 +38,11 @@ jobs:
         run: |
           if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then npm install -g @anthropic-ai/claude-code; fi
 
-      - name: Search arXiv, build the PDF, send the email
+      - name: Search arXiv, build the PDF and EPUB, send the email
         run: python arxiv_search.py
         env:
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          KINDLE_EMAIL: ${{ secrets.KINDLE_EMAIL }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}

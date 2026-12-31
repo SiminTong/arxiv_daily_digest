@@ -232,7 +232,8 @@ def find_chrome() -> str:
     raise RuntimeError("Chrome or Chromium is needed to make the PDF, but was not found.")
 
 
-def build_pdf(entries: list, failed: list, pdf_path: Path, checked: int) -> None:
+def build_pdf(entries: list, failed: list, pdf_path: Path, checked: int) -> dict:
+    """Write the PDF and return its content, which build_epub reuses."""
     if not shutil.which("pandoc"):
         raise RuntimeError("pandoc is needed to make the PDF, but was not found.")
 
@@ -254,10 +255,11 @@ def build_pdf(entries: list, failed: list, pdf_path: Path, checked: int) -> None
                         for p in failed)
         failed_html = f"<h3>Could not be read today (will be tried again)</h3><ul>{items}</ul>"
 
+    subtitle = f"{today} · {len(entries)} matching of {checked} new papers"
     document = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>arXiv digest {today}</title><style>{CSS}</style></head><body>
-<h1 id="contents">arXiv digest</h1><div class="sub">{today} · {len(entries)} matching of {checked} new papers</div>
+<h1 id="contents">arXiv digest</h1><div class="sub">{subtitle}</div>
 <ol class="toc">{"".join(toc)}</ol>{failed_html}{"".join(sections)}</body></html>"""
 
     pdf_path = Path(pdf_path).resolve()
@@ -273,3 +275,4 @@ def build_pdf(entries: list, failed: list, pdf_path: Path, checked: int) -> None
         )
     if not pdf_path.exists():
         raise RuntimeError(f"Chrome did not produce a PDF:\n{result.stderr[-2000:]}")
+    return {"subtitle": subtitle, "titles": titles, "toc": toc, "sections": sections, "failed_html": failed_html}

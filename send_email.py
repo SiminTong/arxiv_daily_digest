@@ -1,4 +1,4 @@
-"""Email the PDF. All settings come from environment variables (GitHub secrets)."""
+"""Email the PDF and EPUB. All settings come from environment variables (GitHub secrets)."""
 
 import os
 import re
@@ -13,7 +13,12 @@ def email_is_configured() -> bool:
     return bool(os.getenv("EMAIL_TO"))
 
 
-def send_report(pdf_path: Path, entries: list, checked: int) -> None:
+def attach(message: EmailMessage, path: Path) -> None:
+    subtype = {".pdf": "pdf", ".epub": "epub+zip"}[path.suffix]
+    message.add_attachment(path.read_bytes(), maintype="application", subtype=subtype, filename=path.name)
+
+
+def send_report(files: list, entries: list, checked: int) -> None:
     missing = [name for name in ("SMTP_USER", "SMTP_PASSWORD") if not os.getenv(name)]
     if missing:
         raise RuntimeError(f"EMAIL_TO is set, but these secrets are missing: {', '.join(missing)}")
@@ -27,7 +32,8 @@ def send_report(pdf_path: Path, entries: list, checked: int) -> None:
     recipients = [r.strip() for r in re.split(r"[,;]", os.environ["EMAIL_TO"]) if r.strip()]
 
     count = len(entries)
-    lines = [f"{count} matching of {checked} new papers. The full digest is attached.", ""]
+    lines = [f"{count} matching of {checked} new papers. The full digest is attached: "
+             "the PDF for a computer, the EPUB for Apple Books or Kindle.", ""]
     for number, entry in enumerate(entries, start=1):
         paper = entry["paper"]
         lines += [f"{number}. {paper.title}", f"   {paper.abstract_url}", ""]
@@ -38,8 +44,19 @@ def send_report(pdf_path: Path, entries: list, checked: int) -> None:
     message["From"] = user
     message["To"] = ", ".join(recipients)
     message.set_content("\n".join(lines))
-    message.add_attachment(Path(pdf_path).read_bytes(), maintype="application", subtype="pdf",
-                           filename=Path(pdf_path).name)
+    for path in files:
+        attach(message, Path(path))
+
+    # Optional: also deliver the EPUB straight to a Kindle.
+    kindle = None
+    epubs = [Path(path) for path in files if Path(path).suffix == ".epub"]
+    if os.getenv("KINDLE_EMAIL") and epubs:
+        kindle = EmailMessage()
+        kindle["Subject"] = epubs[0].stem
+        kindle["From"] = user
+        kindle["To"] = os.environ["KINDLE_EMAIL"].strip()
+        kindle.set_content("arXiv digest attached.")
+        attach(kindle, epubs[0])
 
     context = ssl.create_default_context()
     if port == 465:
@@ -51,4 +68,11 @@ def send_report(pdf_path: Path, entries: list, checked: int) -> None:
             server.starttls(context=context)
         server.login(user, password)
         server.send_message(message)
+        if kindle:
+            try:
+                server.send_message(kindle)
+                print("EPUB sent to Kindle.")
+            except smtplib.SMTPException as error:
+                # The main email is already out, so do not fail the run.
+                print(f"Could not send to Kindle: {error!r}")
     print(f"Email sent to {len(recipients)} recipient(s).")

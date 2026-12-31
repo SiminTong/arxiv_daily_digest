@@ -1,14 +1,14 @@
 # arXiv daily digest
 
 Checks astro-ph.EP and astro-ph.IM after each arXiv announcement, picks the
-papers matching your keywords, and emails them to you as one PDF. No matching
+papers matching your keywords, and emails them to you as a PDF and an EPUB. No matching
 papers means no email.
 
 ## Set up
 
 1. **Copy this repository** if you are starting your own. It works as a public or
    private repository: passwords live in GitHub secrets, never in these files, and
-   the PDFs are only emailed.
+   the digests are only emailed.
 
 2. **Get a password for the sending account.** For Gmail, turn on 2-Step
    Verification, then create an app password at
@@ -19,7 +19,8 @@ papers means no email.
 
    | Secret | Value |
    |---|---|
-   | `EMAIL_TO` | Where to send the PDF (separate several with commas) |
+   | `EMAIL_TO` | Where to send the digest (separate several with commas) |
+   | `KINDLE_EMAIL` | Optional. Your Send to Kindle address; the EPUB then goes to your Kindle too |
    | `SMTP_USER` | The sending address, e.g. your Gmail |
    | `SMTP_PASSWORD` | The app password |
    | `SMTP_HOST`, `SMTP_PORT` | Only if not Gmail. Default: `smtp.gmail.com`, `465` |
@@ -41,6 +42,14 @@ There is no API bill, but each summary counts towards your plan's usage limits.
 The token lasts one year. Treat it like a password: never put it in a file here.
 If a summary fails, the digest is still sent without it.
 
+## Read on Apple Books or Kindle
+
+- **Apple Books:** open the `.epub` attachment and choose *Books*.
+- **Kindle:** find your Send to Kindle address on Amazon under *Manage Your Content
+  and Devices > Preferences > Personal Document Settings*. Add your sending address
+  (`SMTP_USER`) to the approved list there, then save the Kindle address as the
+  secret `KINDLE_EMAIL`.
+
 ## Change things
 
 - Keywords and categories: `KEYWORDS` and `LIST_URL` at the top of `arxiv_search.py`.
@@ -60,4 +69,4 @@ seen after the email has been sent, so a failed day is picked up by the next run
 
 Needs Chrome and [pandoc](https://pandoc.org/installing.html), then
 `pip install -r requirements.txt` and `python arxiv_search.py`. Without
-`EMAIL_TO` it just writes the PDF to `arxiv_astro_ph_results/`.
+`EMAIL_TO` it just writes the PDF and EPUB to `arxiv_astro_ph_results/`.
